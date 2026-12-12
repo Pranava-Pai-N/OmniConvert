@@ -1,4 +1,4 @@
-import { isDesktop } from "../../lib/platform";
+import { canChooseFolder, isDesktop } from "../../lib/platform";
 import type { Theme } from "../../lib/types";
 
 interface SettingsPanelProps {
@@ -23,16 +23,22 @@ export function SettingsPanel({ theme, onTheme, folder, onChooseFolder, onResetF
           <option value="dark">Dark</option>
         </select>
       </div>
-      <div className="setting">
+      <div className="setting setting-stack">
         <div>
-          <span className="setting-name">Save converted files to</span>
-          <p>{folder || "Your Downloads folder"}. Existing files are never overwritten.</p>
+          <label htmlFor="folder">Output folder</label>
+          <p>Where converted files are saved. Existing files are never overwritten.</p>
         </div>
-        {isDesktop && (
-          <div className="row-actions">
-            {folder && <button className="btn" onClick={onResetFolder}>Use Downloads</button>}
-            <button className="btn" onClick={onChooseFolder}>Choose folder</button>
-          </div>
+        <div className="folder-row">
+          <input id="folder" className="path" readOnly value={folder || "Downloads (default)"} title={folder} />
+          <button className="btn btn-primary" onClick={onChooseFolder} disabled={!canChooseFolder}>Change folder</button>
+          {folder && <button className="btn" onClick={onResetFolder}>Use Downloads</button>}
+        </div>
+        {!isDesktop && (
+          <p>
+            {canChooseFolder
+              ? "In the browser this choice lasts until you reload the page. Browsers block the Downloads folder itself, so pick another folder or a subfolder."
+              : "This browser can’t pick a folder. Use Chrome, Edge or the desktop app."}
+          </p>
         )}
       </div>
       <p className="about">OmniConvert {__APP_VERSION__}. Everything is converted on this computer.</p>

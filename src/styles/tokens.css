@@ -1,39 +1,37 @@
 :root {
-  --font-display: "Bricolage Grotesque Variable", "Segoe UI", sans-serif;
-  --font-body: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --display: "Bricolage Grotesque Variable", "Segoe UI", sans-serif;
+
+  /* Candy colours. Text on any of these is always --on-candy. */
+  --grape: #6a35ff;
+  --pink: #ff6bb0;
+  --lime: #c6f432;
+  --cyan: #45e0f5;
+  --sun: #ffd633;
+  --tangerine: #ff9a4d;
+  --coral: #ff7a7a;
+  --on-candy: #1f0b47;
 }
 
 :root,
 [data-theme="light"] {
   color-scheme: light;
-  --bg: #e8eef0;
+  --bg: #fff6e6;
   --surface: #ffffff;
-  --ink: #132a33;
-  --muted: #4d656d;
-  --line: #c9d5d9;
-  --accent: #2743d6;
-  --on-accent: #ffffff;
-  --image: #0c7a5f;
-  --data: #a4470a;
-  --text-family: #7b37ad;
-  --other: #5c6b72;
-  --ok: #0c7a5f;
-  --bad: #b3261e;
+  --ink: #1f0b47;
+  --muted: #58447f;
+  --edge: #1f0b47;
+  --ok: #08704a;
+  --bad: #b80f52;
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --bg: #17242c;
-  --surface: #21323c;
-  --ink: #edf4f5;
-  --muted: #a5bac1;
-  --line: #385059;
-  --accent: #9aacff;
-  --on-accent: #101a3d;
-  --image: #62d3b4;
-  --data: #f2a66a;
-  --text-family: #d3a4f5;
-  --other: #a5bac1;
-  --ok: #62d3b4;
-  --bad: #ff9c94;
+  --bg: #0a0a0a;
+  --surface: #18181b;
+  --ink: #ffffff;
+  --muted: #b4b4bd;
+  --edge: #ffffff;
+  --ok: #c6f432;
+  --bad: #ff8fb5;
 }

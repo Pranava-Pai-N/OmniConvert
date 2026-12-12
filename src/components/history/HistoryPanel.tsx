@@ -1,16 +1,35 @@
+import { useState } from "react";
+import { familyOf, SECTIONS } from "../../lib/formats";
 import { isDesktop, showInFolder } from "../../lib/platform";
 import type { HistoryEntry } from "../../lib/types";
 import { FormatTile } from "../ui/FormatTile";
 import { Icon } from "../ui/Icon";
+import { TypeFilter } from "../ui/TypeFilter";
 
 export function HistoryPanel({ history, onClear }: { history: HistoryEntry[]; onClear: () => void }) {
+  const [category, setCategory] = useState("all");
+  const [type, setType] = useState("");
+
+  const inCategory = history.filter((h) => category === "all" || familyOf(h.source) === category);
+  const types = [...new Set(inCategory.map((h) => h.source))];
+  const shown = inCategory.filter((h) => !type || h.source === type);
+  const categories = SECTIONS.filter((s) => history.some((h) => familyOf(h.source) === s.id));
+
   if (history.length === 0) {
-    return <div className="scroll"><p className="empty">Files you convert will be listed here.</p></div>;
+    return <div className="scroll"><p className="empty">Files you convert will be listed here. All files stay in your browser</p></div>;
   }
   return (
     <div className="scroll">
+      <div className="filters" role="group" aria-label="Category">
+        {[{ id: "all", title: "All" }, ...categories].map((s) => (
+          <button key={s.id} className="filter" aria-pressed={category === s.id} onClick={() => { setCategory(s.id); setType(""); }}>
+            {s.title}
+          </button>
+        ))}
+      </div>
+      {category !== "all" && <TypeFilter types={types} value={type} onChange={setType} />}
       <ul className="list">
-        {history.map((h) => (
+        {shown.map((h) => (
           <li key={h.id} className={`row row-${h.status}`}>
             <FormatTile ext={h.target} />
             <div className="row-main">
@@ -27,7 +46,7 @@ export function HistoryPanel({ history, onClear }: { history: HistoryEntry[]; on
           </li>
         ))}
       </ul>
-      <button className="btn" onClick={onClear}>Clear history</button>
+      <button className="btn" onClick={() => { setCategory("all"); setType(""); onClear(); }}>Clear history</button>
     </div>
   );
 }

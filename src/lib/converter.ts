@@ -1,27 +1,35 @@
 import { MIME, extensionOf, targetsFor } from "./formats";
 
-async function convertImage(file: File, target: string): Promise<Blob> {
+export interface ImageOptions {
+  quality: number;
+  maxSide: number;
+}
+
+export const DEFAULT_IMAGE_OPTIONS: ImageOptions = { quality: 92, maxSide: 0 };
+
+async function convertImage(file: File, target: string, { quality, maxSide }: ImageOptions): Promise<Blob> {
   const bitmap = await createImageBitmap(file);
   const canvas = document.createElement("canvas");
-  canvas.width = bitmap.width;
-  canvas.height = bitmap.height;
+  const scale = maxSide ? Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height)) : 1;
+  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("This image is too large to convert.");
   if (target === "jpg") {
-    // JPG has no transparency. Without this, transparent areas turn black.
     ctx.fillStyle = "#fff";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
   }
-  ctx.drawImage(bitmap, 0, 0);
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
   bitmap.close();
   const mime = MIME[target];
-  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, mime, 0.92));
+  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, mime, quality / 100));
   // Unsupported output types silently come back as PNG, so check what we got.
   if (!blob || blob.type !== mime) throw new Error(`This system cannot write ${target.toUpperCase()} images.`);
   return blob;
 }
 
-function parseCsv(text: string): string[][] {
+function parseTable(text: string, delimiter: string): string[][] {
   const rows: string[][] = [];
   let row: string[] = [];
   let cell = "";
@@ -34,7 +42,7 @@ function parseCsv(text: string): string[][] {
       else if (input[i + 1] === '"') { cell += '"'; i++; }
       else quoted = false;
     } else if (c === '"') quoted = true;
-    else if (c === ",") { row.push(cell); cell = ""; }
+    else if (c === delimiter) { row.push(cell); cell = ""; }
     else if (c === "\n" || c === "\r") {
       if (c === "\r" && input[i + 1] === "\n") i++;
       row.push(cell);
@@ -47,26 +55,30 @@ function parseCsv(text: string): string[][] {
   return rows.filter((r) => r.length > 1 || r[0] !== "");
 }
 
-function csvToJson(text: string): string {
-  const [header, ...rows] = parseCsv(text);
+function writeTable(rows: unknown[][], delimiter: string): string {
+  const escape = (v: unknown) => {
+    const s = v == null ? "" : typeof v === "object" ? JSON.stringify(v) : String(v);
+    return s.includes(delimiter) || /["\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
+  return rows.map((row) => row.map(escape).join(delimiter)).join("\n");
+}
+
+function tableToJson(text: string, delimiter: string): string {
+  const [header, ...rows] = parseTable(text, delimiter);
   if (!header) return "[]";
   const data = rows.map((r) => Object.fromEntries(header.map((h, i) => [h, r[i] ?? ""])));
   return JSON.stringify(data, null, 2);
 }
 
-function jsonToCsv(text: string): string {
+function jsonToTable(text: string, delimiter: string): string {
   const data: unknown = JSON.parse(text);
   const isRecord = (v: unknown) => typeof v === "object" && v !== null && !Array.isArray(v);
   if (!Array.isArray(data) || data.length === 0 || !data.every(isRecord)) {
-    throw new Error("This JSON must be a list of objects to become a CSV.");
+    throw new Error("This JSON must be a list of objects to become a table.");
   }
   const records = data as Record<string, unknown>[];
   const keys = [...new Set(records.flatMap((r) => Object.keys(r)))];
-  const escape = (v: unknown) => {
-    const s = v == null ? "" : typeof v === "object" ? JSON.stringify(v) : String(v);
-    return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-  };
-  return [keys, ...records.map((r) => keys.map((k) => r[k]))].map((row) => row.map(escape).join(",")).join("\n");
+  return writeTable([keys, ...records.map((r) => keys.map((k) => r[k]))], delimiter);
 }
 
 function markdownToHtml(text: string): string {
@@ -90,17 +102,22 @@ function htmlToText(text: string): string {
   return (doc.body.textContent ?? "").replace(/\n\s*\n\s*\n/g, "\n\n").trim();
 }
 
-export async function convertFile(file: File, target: string): Promise<Blob> {
+const DELIMITERS: Record<string, string> = { csv: ",", tsv: "\t" };
+
+export async function convertFile(file: File, target: string, image = DEFAULT_IMAGE_OPTIONS): Promise<Blob> {
   const source = extensionOf(file.name);
   if (!targetsFor(source).includes(target)) {
     throw new Error(`${source.toUpperCase()} to ${target.toUpperCase()} is not supported.`);
   }
-  if (["png", "jpg", "webp"].includes(target)) return convertImage(file, target);
+  if (["png", "jpg", "webp"].includes(target)) return convertImage(file, target, image);
 
   const text = await file.text();
   let out = text;
-  if (source === "csv") out = csvToJson(text);
-  else if (source === "json") out = jsonToCsv(text);
+  if (source in DELIMITERS) {
+    out = target === "json"
+      ? tableToJson(text, DELIMITERS[source])
+      : writeTable(parseTable(text, DELIMITERS[source]), DELIMITERS[target]);
+  } else if (source === "json") out = jsonToTable(text, DELIMITERS[target]);
   else if (source === "html") out = htmlToText(text);
   else if (source === "md" && target === "html") out = markdownToHtml(text);
   return new Blob([out], { type: MIME[target] });

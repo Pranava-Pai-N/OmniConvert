@@ -1,24 +1,28 @@
 import { useRef, useState } from "react";
-import { convertFile } from "../lib/converter";
-import { extensionOf, targetsFor } from "../lib/formats";
+import { convertFile, DEFAULT_IMAGE_OPTIONS, type ImageOptions } from "../lib/converter";
+import { extensionOf, familyOf, targetsFor } from "../lib/formats";
 import { saveFile } from "../lib/platform";
 import type { FileItem, HistoryEntry } from "../lib/types";
 import { uid } from "../lib/utils";
+import { useStored } from "./useStored";
 
 export function useQueue(folder: string, onFinished: (entry: HistoryEntry) => void) {
   const [files, setFiles] = useState<FileItem[]>([]);
-  const [running, setRunning] = useState(false);
-  const stopRef = useRef(false);
+  const [running, setRunning] = useState<boolean>(false);
+  const stopRef = useRef<boolean>(false);
+  const [image, setImage] = useStored<ImageOptions>("omniconvert.image", DEFAULT_IMAGE_OPTIONS);
 
   const update = (id: string, patch: Partial<FileItem>) =>
     setFiles((prev) => prev.map((f) => (f.id === id ? { ...f, ...patch } : f)));
 
-  const add = (incoming: File[]) =>
+  const add = (incoming: File[], preferred?: string) =>
     setFiles((prev) => [
       ...prev,
       ...incoming.map((file): FileItem => {
         const source = extensionOf(file.name);
-        return { id: uid(), file, source, target: targetsFor(source)[0] ?? null, status: "idle" };
+        const targets = targetsFor(source);
+        const target = preferred && targets.includes(preferred) ? preferred : (targets[0] ?? null);
+        return { id: uid(), file, source, target, status: "idle" };
       }),
     ]);
 
@@ -26,6 +30,19 @@ export function useQueue(folder: string, onFinished: (entry: HistoryEntry) => vo
   const clear = () => setFiles([]);
   const setTarget = (id: string, target: string) =>
     update(id, { target, status: "idle", error: undefined, savedPath: undefined });
+
+  const reset = { status: "idle", error: undefined, savedPath: undefined } as const;
+
+  const setAll = (target: string) =>
+    setFiles((prev) =>
+      prev.map((f) => (f.target !== target && targetsFor(f.source).includes(target) ? { ...f, ...reset, target } : f)),
+    );
+
+  /** Changing a setting makes finished images convertible again. */
+  const setImageOptions = (patch: Partial<ImageOptions>) => {
+    setImage((prev) => ({ ...prev, ...patch }));
+    setFiles((prev) => prev.map((f) => (f.status === "done" && familyOf(f.source) === "image" ? { ...f, ...reset } : f)));
+  };
 
   const pending = files.filter((f) => f.target && (f.status === "idle" || f.status === "error"));
 
@@ -38,7 +55,7 @@ export function useQueue(folder: string, onFinished: (entry: HistoryEntry) => vo
       const base = { id: uid(), name: item.file.name, source: item.source, target };
       update(item.id, { status: "converting", error: undefined });
       try {
-        const blob = await convertFile(item.file, target);
+        const blob = await convertFile(item.file, target, image);
         const name = `${item.file.name.replace(/\.[^.]+$/, "")}.${target}`;
         const savedPath = await saveFile(name, blob, folder);
         update(item.id, { status: "done", savedPath });
@@ -56,7 +73,7 @@ export function useQueue(folder: string, onFinished: (entry: HistoryEntry) => vo
     stopRef.current = true;
   };
 
-  return { files, running, pending: pending.length, add, remove, clear, setTarget, convertAll, stop };
+  return { files, image, setAll, setImageOptions, running, pending: pending.length, add, remove, clear, setTarget, convertAll, stop };
 }
 
 export type Queue = ReturnType<typeof useQueue>;

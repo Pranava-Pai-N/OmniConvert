@@ -4,7 +4,6 @@ export interface FileItem {
   id: string;
   file: File;
   source: string;
-  /** null when OmniConvert cannot convert this file type yet. */
   target: string | null;
   status: ConversionStatus;
   savedPath?: string;

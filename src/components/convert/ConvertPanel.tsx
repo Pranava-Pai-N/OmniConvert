@@ -1,5 +1,5 @@
-import { targetsFor } from "../../lib/formats";
-import { showInFolder, isDesktop } from "../../lib/platform";
+import { familyOf, targetsFor } from "../../lib/formats";
+import { canChooseFolder, showInFolder, isDesktop } from "../../lib/platform";
 import type { Queue } from "../../hooks/useQueue";
 import { formatBytes } from "../../lib/utils";
 import { Dropzone } from "../ui/Dropzone";
@@ -13,12 +13,45 @@ interface ConvertPanelProps {
 }
 
 export function ConvertPanel({ queue, folder, onChooseFolder }: ConvertPanelProps) {
-  const { files, running, pending } = queue;
+  const { files, running, pending, image } = queue;
+  const allTargets = [...new Set(files.flatMap((f) => targetsFor(f.source)))];
+  const hasImages = files.some((f) => familyOf(f.source) === "image");
 
   return (
     <>
       <div className="scroll">
         <Dropzone onFiles={queue.add} compact={files.length > 0} />
+
+        {allTargets.length > 0 && (
+          <div className="options">
+            <label>
+              Set all to
+              <select value="" disabled={running} onChange={(e) => queue.setAll(e.target.value)}>
+                <option value="" disabled>Choose…</option>
+                {allTargets.map((t) => <option key={t} value={t}>{t.toUpperCase()}</option>)}
+              </select>
+            </label>
+            {hasImages && (
+              <>
+                <label>
+                  Image size
+                  <select value={image.maxSide} disabled={running} onChange={(e) => queue.setImageOptions({ maxSide: Number(e.target.value) })}>
+                    <option value={0}>Original</option>
+                    {[3840, 1920, 1280, 800].map((n) => <option key={n} value={n}>Up to {n} px</option>)}
+                  </select>
+                </label>
+                <label title="Applies to JPG and WebP">
+                  JPG and WebP quality
+                  <select value={image.quality} disabled={running} onChange={(e) => queue.setImageOptions({ quality: Number(e.target.value) })}>
+                    <option value={92}>High</option>
+                    <option value={80}>Medium</option>
+                    <option value={60}>Small file</option>
+                  </select>
+                </label>
+              </>
+            )}
+          </div>
+        )}
 
         {files.length > 0 && (
           <ul className="list" aria-label="Files to convert">
@@ -63,7 +96,7 @@ export function ConvertPanel({ queue, folder, onChooseFolder }: ConvertPanelProp
         <footer className="actionbar">
           <div className="destination">
             <span title={folder}>Save to <strong>{folder || "Downloads"}</strong></span>
-            {isDesktop && <button className="link" onClick={onChooseFolder}>Change</button>}
+            {canChooseFolder && <button className="link" onClick={onChooseFolder}>Change</button>}
           </div>
           <button className="btn" onClick={queue.clear} disabled={running}>Clear list</button>
           {running ? (
