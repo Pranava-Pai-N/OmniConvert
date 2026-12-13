@@ -1,9 +1,15 @@
 import { ReactNode } from "react";
 
-export interface Doc {
+export interface DocDetails {
   slug: string;
   group: string;
   title: string;
   summary: string;
-  sections: { id: string; title: string; body: ReactNode }[];
+  sections: SectionDetails[];
+}
+
+export interface SectionDetails {
+  id: string,
+  title: string,
+  body: ReactNode
 }

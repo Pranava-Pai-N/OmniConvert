@@ -1,4 +1,6 @@
-export const COMMON_QUESTIONS = [
+import { Question } from "@/types/question";
+
+export const COMMON_QUESTIONS : Question[] = [
   { question: "How do I install it on Windows?", href: "/installation#windows" },
   { question: "macOS blocks the app. What do I do?", href: "/installation#macos" },
   { question: "Which formats are supported?", href: "/formats#table" },

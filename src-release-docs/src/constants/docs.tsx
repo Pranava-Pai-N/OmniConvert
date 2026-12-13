@@ -1,5 +1,5 @@
 import { DOWNLOADS } from "./downloads";
-import type { Doc } from "@/types/docs";
+import type { DocDetails } from "@/types/docs";
 import { REPO, VERSION } from "./site";
 
 function DownloadTable() {
@@ -34,7 +34,7 @@ function DownloadTable() {
   );
 }
 
-export const DOCS: Doc[] = [
+export const DOCS: DocDetails[] = [
   {
     slug: "",
     group: "Getting started",
