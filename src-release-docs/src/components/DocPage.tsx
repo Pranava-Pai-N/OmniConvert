@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { DOCS, hrefFor } from "../constants/docs";
-import type { Doc } from "../types/docs"
+import type { DocDetails } from "../types/docs"
 import { Footer } from "./Footer";
 import { Sidebar } from "./Sidebar";
 
-export function DocPage({ doc }: { doc: Doc }) {
+export function DocPage({ doc }: { doc: DocDetails }) {
   const index = DOCS.indexOf(doc);
   const previous = DOCS[index - 1];
   const next = DOCS[index + 1];
