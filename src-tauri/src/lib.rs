@@ -5,9 +5,18 @@ use std::path::{Path, PathBuf};
 use percent_encoding::percent_decode_str;
 use tauri::Manager;
 
-/// Writes `bytes` into `folder`, adding " (1)", " (2)"… so nothing is ever overwritten.
+const OUTPUT_EXTENSIONS: &[&str] = &[
+    "png", "jpg", "webp", "bmp", "ico", "csv", "tsv", "json", "md", "html", "txt",
+];
+
+fn has_allowed_extension(name: &str) -> bool {
+    Path::new(name)
+        .extension()
+        .and_then(|e| e.to_str())
+        .is_some_and(|e| OUTPUT_EXTENSIONS.contains(&e.to_ascii_lowercase().as_str()))
+}
+
 fn write_unique(folder: &Path, name: &str, bytes: &[u8]) -> std::io::Result<PathBuf> {
-    // Keep only the last component so a name can never escape the folder.
     let name = Path::new(name)
         .file_name()
         .ok_or_else(|| std::io::Error::new(ErrorKind::InvalidInput, "invalid file name"))?;
@@ -24,7 +33,11 @@ fn write_unique(folder: &Path, name: &str, bytes: &[u8]) -> std::io::Result<Path
         };
         match OpenOptions::new().write(true).create_new(true).open(&candidate) {
             Ok(mut file) => {
-                file.write_all(bytes)?;
+                if let Err(e) = file.write_all(bytes) {
+                    drop(file);
+                    let _ = std::fs::remove_file(&candidate);
+                    return Err(e);
+                }
                 return Ok(candidate);
             }
             Err(e) if e.kind() == ErrorKind::AlreadyExists => continue,
@@ -34,9 +47,11 @@ fn write_unique(folder: &Path, name: &str, bytes: &[u8]) -> std::io::Result<Path
     Err(std::io::Error::new(ErrorKind::AlreadyExists, "too many files with this name"))
 }
 
-/// Saves a converted file. An empty folder means the user's Downloads folder.
 #[tauri::command]
-fn save_file(app: tauri::AppHandle, request: tauri::ipc::Request<'_>) -> Result<String, String> {
+async fn save_file(
+    app: tauri::AppHandle,
+    request: tauri::ipc::Request<'_>,
+) -> Result<String, String> {
     let header = |key: &str| {
         let value = request.headers().get(key).and_then(|v| v.to_str().ok()).unwrap_or_default();
         percent_decode_str(value).decode_utf8_lossy().into_owned()
@@ -44,11 +59,21 @@ fn save_file(app: tauri::AppHandle, request: tauri::ipc::Request<'_>) -> Result<
     let tauri::ipc::InvokeBody::Raw(bytes) = request.body() else {
         return Err("expected file contents".into());
     };
+    let name = header("x-name");
+    if !has_allowed_extension(&name) {
+        return Err(format!("OmniConvert does not save this type of file: {name}"));
+    }
     let folder = match header("x-folder") {
         f if f.is_empty() => app.path().download_dir().map_err(|e| e.to_string())?,
         f => PathBuf::from(f),
     };
-    write_unique(&folder, &header("x-name"), bytes)
+    if !folder.is_absolute() || !folder.is_dir() {
+        return Err(format!(
+            "The output folder is not available: {}. Choose it again in Settings.",
+            folder.display()
+        ));
+    }
+    write_unique(&folder, &name, bytes)
         .map(|path| path.display().to_string())
         .map_err(|e| format!("Could not save to {}: {e}", folder.display()))
 }
@@ -56,6 +81,13 @@ fn save_file(app: tauri::AppHandle, request: tauri::ipc::Request<'_>) -> Result<
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+            if let Some(window) = app.get_webview_window("main") {
+                let _ = window.unminimize();
+                let _ = window.set_focus();
+            }
+        }))
+        .plugin(tauri_plugin_window_state::Builder::new().build())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
         .invoke_handler(tauri::generate_handler![save_file])
@@ -65,7 +97,15 @@ pub fn run() {
 
 #[cfg(test)]
 mod tests {
-    use super::write_unique;
+    use super::{has_allowed_extension, write_unique};
+
+    #[test]
+    fn refuses_programs_and_scripts() {
+        assert!(has_allowed_extension("photo.PNG"));
+        for name in ["run.exe", "run.bat", "run.ps1", "noextension", "a.png.exe"] {
+            assert!(!has_allowed_extension(name), "{name}");
+        }
+    }
 
     #[test]
     fn never_overwrites_and_stays_in_folder() {

@@ -13,7 +13,6 @@ import "./styles/globals.css";
 
 export default function App() {
   const [view, setView] = useState<View>("convert");
-  // The desktop app remembers the folder. A browser only grants it until the page reloads.
   const [savedFolder, setSavedFolder] = useStored("omniconvert.folder", "");
   const [sessionFolder, setSessionFolder] = useState("");
   const folder = isDesktop ? savedFolder : sessionFolder;

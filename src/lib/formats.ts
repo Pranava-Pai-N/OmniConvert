@@ -1,26 +1,34 @@
 export type Family = "image" | "data" | "text" | "other";
 
+export const IMAGE_OUTPUTS = ["png", "jpg", "webp", "bmp", "ico"];
+
+function image(from: string): { family: Family; targets: string[] } {
+  return { family: "image", targets: IMAGE_OUTPUTS.filter((to) => to !== from) };
+}
+
 const CONVERSIONS: Record<string, { family: Family; targets: string[] }> = {
-  png: { family: "image", targets: ["jpg", "webp"] },
-  jpg: { family: "image", targets: ["png", "webp"] },
-  jpeg: { family: "image", targets: ["png", "webp"] },
-  webp: { family: "image", targets: ["png", "jpg"] },
-  gif: { family: "image", targets: ["png", "jpg", "webp"] },
-  bmp: { family: "image", targets: ["png", "jpg", "webp"] },
-  avif: { family: "image", targets: ["png", "jpg", "webp"] },
-  ico: { family: "image", targets: ["png", "jpg", "webp"] },
+  png: image("png"),
+  jpg: image("jpg"),
+  jpeg: image("jpg"),
+  webp: image("webp"),
+  gif: image("gif"),
+  bmp: image("bmp"),
+  avif: image("avif"),
+  ico: image("ico"),
   csv: { family: "data", targets: ["json", "tsv"] },
   json: { family: "data", targets: ["csv", "tsv"] },
   tsv: { family: "data", targets: ["csv", "json"] },
   md: { family: "text", targets: ["html", "txt"] },
-  html: { family: "text", targets: ["txt"] },
-  txt: { family: "text", targets: ["md"] },
+  html: { family: "text", targets: ["md", "txt"] },
+  txt: { family: "text", targets: ["md", "html"] },
 };
 
 export const MIME: Record<string, string> = {
   png: "image/png",
   jpg: "image/jpeg",
   webp: "image/webp",
+  bmp: "image/bmp",
+  ico: "image/x-icon",
   csv: "text/csv",
   tsv: "text/tab-separated-values",
   json: "application/json",

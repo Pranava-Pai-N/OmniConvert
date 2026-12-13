@@ -1,5 +1,4 @@
 import { useEffect, useRef } from "react";
-import { Link } from "react-router-dom";
 import { Icon } from "../ui/Icon";
 import type { View } from "../../lib/types";
 
@@ -34,10 +33,10 @@ export function TopNav({ view, onChange, counts, converting, onAddFiles, onToggl
 
   return (
     <header className="topnav">
-      <Link to="/" className="brand" onClick={() => onChange("convert")}>
+      <a href="/" className="brand" onClick={() => onChange("convert")}>
         <span className="brand-mark" aria-hidden="true"><Icon name="convert" size={16} /></span>
         OmniConvert
-      </Link>
+      </a>
 
       <nav>
         {NAV.map((n) => (

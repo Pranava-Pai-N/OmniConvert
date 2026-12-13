@@ -1,9 +1,9 @@
 [package]
 name = "omniconvert"
-version = "0.1.0"
-description = "A Tauri App"
-authors = ["you"]
-edition = "2024"
+version = "0.0.1"
+description = "Convert files on your own computer with any external server"
+authors = ["Pranava Pai N"]
+edition = "2026"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
@@ -22,6 +22,8 @@ tauri = { version = "2", features = [] }
 tauri-plugin-opener = "2"
 tauri-plugin-dialog = "2"
 percent-encoding = "2"
+tauri-plugin-single-instance = "2"
+tauri-plugin-window-state = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 

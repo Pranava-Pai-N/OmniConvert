@@ -7,6 +7,8 @@ const DESCRIPTIONS: Record<string, string> = {
   png: "Lossless quality, keeps transparency",
   jpg: "Smaller photos, transparency turns white",
   webp: "Compact images for websites",
+  bmp: "Uncompressed image, transparency turns white",
+  ico: "An icon for apps and websites, up to 256 px",
   json: "Each row becomes an object",
   csv: "A comma-separated spreadsheet file",
   tsv: "A tab-separated spreadsheet file",
@@ -32,7 +34,6 @@ export function ToolCatalog({ onPick }: { onPick: (tool: Tool) => void }) {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  // Types to offer for the chosen category, by the format a tool starts from.
   const types = [...new Set(SECTIONS.find((s) => s.id === category)?.tools.map((t) => t.from))];
 
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
