@@ -3,7 +3,7 @@ name = "omniconvert"
 version = "0.0.1"
 description = "Convert files on your own computer with any external server"
 authors = ["Pranava Pai N"]
-edition = "2026"
+edition = "2024"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
