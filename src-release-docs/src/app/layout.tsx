@@ -26,9 +26,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body>
         <header className="header">
           <Link href="/" className="brand">
-            <Image src="/logo.png" alt="" width={28} height={28} priority />
+            <Image src="/logo.png" alt="OmniConvert Logo" width={28} height={28} priority />
             OmniConvert
-            <span>Docs</span>
           </Link>
           <Search entries={SEARCH_ENTRIES} />
           <Link
