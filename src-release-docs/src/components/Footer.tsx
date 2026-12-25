@@ -18,7 +18,7 @@ export function Footer() {
         <Link href="/developers">Developers</Link>
         <Link href="/privacy">Privacy</Link>
         <Link href={REPO} target="_blank" rel="noopener noreferrer">GitHub</Link>
-        <Link href={`${REPO}/`} target="_blank" rel="noopener noreferrer">CHANGELOG</Link>
+        <Link href={`${REPO}/blob/main/CHANGELOG.md`} target="_blank" rel="noopener noreferrer">CHANGELOG</Link>
         <Link href={`${REPO}/issues`} target="_blank" rel="noopener noreferrer">Report an issue</Link>
       </nav>
     </footer>
