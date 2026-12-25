@@ -1,6 +1,6 @@
 [package]
 name = "omniconvert"
-version = "0.0.2"
+version = "0.0.3"
 description = "Convert files on your own computer with any external server"
 authors = ["Pranava Pai N"]
 edition = "2024"
