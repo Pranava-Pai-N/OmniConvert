@@ -50,7 +50,7 @@ export const DOCS: DocDetails[] = [
             <ul>
               <li>Images: PNG, JPG, WebP, BMP and ICO, plus reading GIF and AVIF.</li>
               <li>Data: CSV, TSV and JSON.</li>
-              <li>Text: Markdown, HTML and plain text.</li>
+              <li>Text: Markdown, HTML and plain text, QR Code Generator.</li>
             </ul>
           </>
         ),
@@ -178,7 +178,7 @@ export const DOCS: DocDetails[] = [
               <tbody>
                 <tr><th scope="row">Images</th><td>PNG, JPG, WebP, BMP, ICO, GIF, AVIF</td><td>PNG, JPG, WebP, BMP, ICO</td></tr>
                 <tr><th scope="row">Data</th><td>CSV, TSV, JSON</td><td>CSV, TSV, JSON</td></tr>
-                <tr><th scope="row">Text</th><td>Markdown, HTML, plain text</td><td>Markdown, HTML, plain text</td></tr>
+                <tr><th scope="row">Text</th><td>Markdown, HTML, plain text</td><td>Markdown, HTML, plain text, QR Code Generator</td></tr>
               </tbody>
             </table>
             <p>PDF, Office documents, audio, video and archives are not supported.</p>
