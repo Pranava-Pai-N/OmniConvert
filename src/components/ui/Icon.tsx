@@ -6,9 +6,10 @@ type IconName =
   | "file" | "image" | "audio" | "video" | "document" | "archive" | "data"
   | "search" | "plus" | "minus" | "play" | "pause" | "stop" | "refresh"
   | "folder" | "home" | "info" | "warning" | "error" | "success"
-  | "arrowRight" | "arrowLeft" | "external" | "copy" | "more";
+  | "arrowRight" | "arrowLeft" | "external" | "copy" | "more" | "qr";
 
 const PATHS: Record<IconName, ReactNode> = {
+  qr: <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM20 14v.01M14 20v.01" />,
   convert: <path d="M4 12a8 8 0 0 1 13.5-5.7M20 12a8 8 0 0 1-13.5 5.7M17 4v4h-4M7 20v-4h4" />,
   queue: <path d="M4 6h16M4 12h16M4 18h16" />,
   history: <path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2" />,

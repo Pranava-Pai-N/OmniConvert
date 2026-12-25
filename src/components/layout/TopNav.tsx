@@ -1,17 +1,18 @@
 import { useEffect, useRef } from "react";
 import { Icon } from "../ui/Icon";
-import type { View } from "../../lib/types";
+import type { NavBarView } from "../../lib/types";
 
-const NAV: { id: View; label: string }[] = [
+const NAV: { id: NavBarView; label: string }[] = [
   { id: "convert", label: "Convert" },
+  { id: "qr", label: "QR Code Generator" },
   { id: "history", label: "History" },
   { id: "settings", label: "Settings" },
 ];
 
 interface TopNavProps {
-  view: View;
-  onChange: (v: View) => void;
-  counts: Partial<Record<View, number>>;
+  view: NavBarView;
+  onChange: (v: NavBarView) => void;
+  counts: Partial<Record<NavBarView, number>>;
   converting: boolean;
   onAddFiles: (files: File[]) => void;
   onToggleTheme: () => void;

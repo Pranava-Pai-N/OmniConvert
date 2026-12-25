@@ -22,4 +22,4 @@ export interface HistoryEntry {
 
 export type Theme = "dark" | "light" | "system";
 
-export type View = "convert" | "history" | "settings";
+export type NavBarView = "convert" | "qr" | "history" | "settings";

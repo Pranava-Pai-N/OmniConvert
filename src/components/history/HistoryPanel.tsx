@@ -16,7 +16,7 @@ export function HistoryPanel({ history, onClear }: { history: HistoryEntry[]; on
   const categories = SECTIONS.filter((s) => history.some((h) => familyOf(h.source) === s.id));
 
   if (history.length === 0) {
-    return <div className="scroll"><p className="empty">Files you convert will be listed here. All files stay in your browser</p></div>;
+    return <div className="scroll"><p className="empty">Files you convert or generate will be listed here. All files stay in your browser</p></div>;
   }
   return (
     <div className="scroll">

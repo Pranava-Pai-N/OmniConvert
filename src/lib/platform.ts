@@ -2,16 +2,13 @@ import { invoke, isTauri } from "@tauri-apps/api/core";
 import { open } from "@tauri-apps/plugin-dialog";
 import { revealItemInDir } from "@tauri-apps/plugin-opener";
 
-/** False when the UI runs in an ordinary browser through `pnpm dev`. */
 export const isDesktop = isTauri();
 
 type DirectoryPicker = (options: { mode: "readwrite" }) => Promise<FileSystemDirectoryHandle>;
 const pickDirectory = (window as unknown as { showDirectoryPicker?: DirectoryPicker }).showDirectoryPicker;
 
-/** The desktop app, Chrome and Edge can all write to a folder the user picks. */
 export const canChooseFolder = isDesktop || !!pickDirectory;
 
-/** Browser only. The browser forgets this when the page reloads. */
 let browserFolder: FileSystemDirectoryHandle | null = null;
 
 async function exists(folder: FileSystemDirectoryHandle, name: string): Promise<boolean> {
@@ -24,7 +21,7 @@ async function exists(folder: FileSystemDirectoryHandle, name: string): Promise<
   }
 }
 
-/** Saves without overwriting and returns where the file went. */
+
 export async function saveFile(name: string, blob: Blob, folder: string): Promise<string> {
   if (isDesktop) {
     return invoke<string>("save_file", new Uint8Array(await blob.arrayBuffer()), {
@@ -53,7 +50,6 @@ export async function saveFile(name: string, blob: Blob, folder: string): Promis
   return name;
 }
 
-/** Opens the system folder dialog. Returns null if the user cancels. */
 export async function chooseFolder(): Promise<string | null> {
   if (isDesktop) return open({ directory: true, title: "Save converted files to" });
   if (!pickDirectory) return null;
