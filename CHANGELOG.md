@@ -2,6 +2,12 @@
 
 All notable project changes are added here. Please visit [Repository](https://github.com/Pranava-Pai-N/OmniConvert) for further code details.
 
+## [v0.0.5] - 29/12/2026
+
+### Features Added
+
+- Minor environment issues related to windows fixed
+
 ## [v0.0.4] - 29/12/2026
 
 ### Features Added
