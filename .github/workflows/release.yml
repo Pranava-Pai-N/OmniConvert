@@ -30,6 +30,19 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ runner.os == 'macOS' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          CERT: ${{ secrets.WINDOWS_CERTIFICATE }}
+          CERT_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
+        run: |
+          $path = "$env:RUNNER_TEMP\cert.pfx"
+          [IO.File]::WriteAllBytes($path, [Convert]::FromBase64String($env:CERT))
+          $pass = ConvertTo-SecureString $env:CERT_PASSWORD -AsPlainText -Force
+          Import-PfxCertificate -FilePath $path -CertStoreLocation Cert:\CurrentUser\My -Password $pass
+          Remove-Item $path
+  
       - if: runner.os == 'Linux'
         run: |
           sudo apt-get update

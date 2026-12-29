@@ -2,6 +2,12 @@
 
 All notable project changes are added here. Please visit [Repository](https://github.com/Pranava-Pai-N/OmniConvert) for further code details.
 
+## [v0.0.4] - 29/12/2026
+
+### Features Added
+
+- Added certification for windows - removes untrusted publisher from the downloads
+
 ## [v0.0.3] - 25/12/2026
 
 ### Features Added
